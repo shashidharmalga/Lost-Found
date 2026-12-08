@@ -1,0 +1,10 @@
+.git
+.env
+backend/.venv
+backend/__pycache__
+frontend/node_modules
+frontend/dist
+storage_data
+model_cache
+*.pt
+*.onnx

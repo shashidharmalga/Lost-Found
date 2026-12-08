@@ -2,6 +2,9 @@
 backend/
 docs/
 docker-compose.yml
+Dockerfile
+.dockerignore
+render.yaml
 .env
 .env.example
 storage_data/
