@@ -1,0 +1,8 @@
+# Prevent Vercel from auto-detecting backend/pyproject.toml as a 500MB Python Lambda
+backend/
+docs/
+docker-compose.yml
+.env
+.env.example
+storage_data/
+model_cache/
