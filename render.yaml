@@ -1,0 +1,80 @@
+services:
+  - type: web
+    name: lostfound-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AI_DEVICE
+        value: cpu
+      - key: STORAGE_PROVIDER
+        value: s3
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lostfound-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: lostfound-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          name: lostfound-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          name: lostfound-redis
+          type: redis
+          property: connectionString
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: worker
+    name: lostfound-worker
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: celery -A app.workers.celery_app:celery_app worker --loglevel=INFO --concurrency=1
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: AI_DEVICE
+        value: cpu
+      - key: STORAGE_PROVIDER
+        value: s3
+      - key: JWT_SECRET
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: lostfound-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: lostfound-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          name: lostfound-redis
+          type: redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          name: lostfound-redis
+          type: redis
+          property: connectionString
+
+  - type: redis
+    name: lostfound-redis
+    ipAllowList: []
+
+databases:
+  - name: lostfound-db
+    postgresMajorVersion: "16"

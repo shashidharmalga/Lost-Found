@@ -106,7 +106,12 @@ class Settings(BaseSettings):
         return {m.strip().lower() for m in self.ALLOWED_IMAGE_MIME_TYPES.split(",") if m.strip()}
 
     @model_validator(mode="after")
-    def validate_weights(self) -> "Settings":
+    def validate_weights_and_urls(self) -> "Settings":
+        if self.DATABASE_URL.startswith("postgres://"):
+            self.DATABASE_URL = "postgresql+psycopg://" + self.DATABASE_URL[len("postgres://") :]
+        elif self.DATABASE_URL.startswith("postgresql://"):
+            self.DATABASE_URL = "postgresql+psycopg://" + self.DATABASE_URL[len("postgresql://") :]
+
         total = (
             self.WEIGHT_IMAGE_SIMILARITY
             + self.WEIGHT_TEXT_SIMILARITY
